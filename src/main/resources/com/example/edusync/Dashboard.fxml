@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.edusync.controllers.DashboardController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="EduSync: Club Management Dashboard" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+    <TableView fx:id="clubTable" prefHeight="300.0" prefWidth="500.0">
+        <columns>
+            <TableColumn fx:id="colId" text="Club ID" prefWidth="75.0" />
+            <TableColumn fx:id="colName" text="Club Name" prefWidth="150.0" />
+            <TableColumn fx:id="colDay" text="Meeting Day" prefWidth="150.0" />
+            <TableColumn fx:id="colCapacity" text="Max Capacity" prefWidth="100.0" />
+        </columns>
+    </TableView>
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <Label text="Student ID:"/>
+        <TextField fx:id="studentIdInput" promptText="Enter ID (e.g. 101)"/>
+        <Button text="Enroll in Selected Club" onAction="#handleEnrollment" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+    </HBox>
+
+    <Label fx:id="statusLabel" text="Status: Ready" style="-fx-text-fill: #d32f2f; -fx-font-weight: bold;"/>
+
+    <HBox spacing="15.0">
+        <Button text="Refresh Data" onAction="#loadClubData"/>
+        <Button text="Export Selected Club Roster" onAction="#handleExportRoster" style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
+    </HBox>
+</VBox>
