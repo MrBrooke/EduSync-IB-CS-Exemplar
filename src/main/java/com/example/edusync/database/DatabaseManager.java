@@ -22,25 +22,30 @@ public class DatabaseManager {
         return conn;
     }
 
-    // 2. Example Method: Fetch all clubs from the database
+    // 2. Fetch all clubs from the database WITH calculated enrollment counts
     public List<Club> getAllClubs() {
         List<Club> clubList = new ArrayList<>();
-        String sql = "SELECT * FROM Clubs";
 
-        // Try-with-resources ensures connections are closed automatically
+        // Advanced SQL: Left Join with Group By to calculate current enrollments
+        String sql = "SELECT c.ClubID, c.ClubName, c.MeetingDay, c.MaxCapacity, COUNT(e.StudentID) AS CurrentEnrolled " +
+                "FROM Clubs c " +
+                "LEFT JOIN Enrollments e ON c.ClubID = e.ClubID " +
+                "GROUP BY c.ClubID";
+
         try (Connection conn = this.connect();
              Statement stmt  = conn.createStatement();
              ResultSet rs    = stmt.executeQuery(sql)){
 
-            // Loop through the result set and create Java Objects
             while (rs.next()) {
+                // Notice we are now using our NEW 5-parameter constructor!
                 Club club = new Club(
                         rs.getInt("ClubID"),
                         rs.getString("ClubName"),
                         rs.getString("MeetingDay"),
-                        rs.getInt("MaxCapacity")
+                        rs.getInt("MaxCapacity"),
+                        rs.getInt("CurrentEnrolled") // The calculated column
                 );
-                clubList.add(club); // Add the object to our List
+                clubList.add(club);
             }
         } catch (SQLException e) {
             System.out.println("Error fetching clubs: " + e.getMessage());
@@ -124,6 +129,61 @@ public class DatabaseManager {
             System.out.println("Error fetching roster: " + e.getMessage());
         }
         return roster;
+    }
+    // 5. Fetch all students for the dropdown menu
+    public List<Student> getAllStudents() {
+        List<Student> studentList = new ArrayList<>();
+        String sql = "SELECT * FROM Students ORDER BY LastName ASC, FirstName ASC";
+
+        try (Connection conn = this.connect();
+             Statement stmt  = conn.createStatement();
+             ResultSet rs    = stmt.executeQuery(sql)){
+
+            while (rs.next()) {
+                Student student = new Student(
+                        rs.getInt("StudentID"),
+                        rs.getString("FirstName"),
+                        rs.getString("LastName"),
+                        rs.getInt("GradeLevel")
+                );
+                studentList.add(student);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error fetching students: " + e.getMessage());
+        }
+        return studentList;
+    }
+    // 6. Add a brand new student to the database
+    public void addStudent(String firstName, String lastName, int gradeLevel) {
+        String sql = "INSERT INTO Students (FirstName, LastName, GradeLevel) VALUES (?, ?, ?)";
+        try (Connection conn = this.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, firstName);
+            pstmt.setString(2, lastName);
+            pstmt.setInt(3, gradeLevel);
+            pstmt.executeUpdate();
+            System.out.println("Success: New student added to database.");
+
+        } catch (SQLException e) {
+            System.out.println("Error adding student: " + e.getMessage());
+        }
+    }
+    // 7. Add a brand new club to the database
+    public void addClub(String clubName, String meetingDay, int maxCapacity) {
+        String sql = "INSERT INTO Clubs (ClubName, MeetingDay, MaxCapacity) VALUES (?, ?, ?)";
+        try (Connection conn = this.connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, clubName);
+            pstmt.setString(2, meetingDay);
+            pstmt.setInt(3, maxCapacity);
+            pstmt.executeUpdate();
+            System.out.println("Success: New club added to database.");
+
+        } catch (SQLException e) {
+            System.out.println("Error adding club: " + e.getMessage());
+        }
     }
 
 }

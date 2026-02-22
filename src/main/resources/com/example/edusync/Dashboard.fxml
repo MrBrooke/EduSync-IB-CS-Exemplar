@@ -1,34 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 
-<VBox spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.edusync.controllers.DashboardController">
-    <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
-    </padding>
+<TabPane tabClosingPolicy="UNAVAILABLE" prefHeight="550.0" prefWidth="750.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.edusync.controllers.DashboardController">
 
-    <Label text="EduSync: Club Management Dashboard" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <Tab text="Enrollment Dashboard">
+        <HBox spacing="15.0">
+            <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
 
-    <TableView fx:id="clubTable" prefHeight="300.0" prefWidth="500.0">
-        <columns>
-            <TableColumn fx:id="colId" text="Club ID" prefWidth="75.0" />
-            <TableColumn fx:id="colName" text="Club Name" prefWidth="150.0" />
-            <TableColumn fx:id="colDay" text="Meeting Day" prefWidth="150.0" />
-            <TableColumn fx:id="colCapacity" text="Max Capacity" prefWidth="100.0" />
-        </columns>
-    </TableView>
-    <HBox spacing="10.0" alignment="CENTER_LEFT">
-        <Label text="Student ID:"/>
-        <TextField fx:id="studentIdInput" promptText="Enter ID (e.g. 101)"/>
-        <Button text="Enroll in Selected Club" onAction="#handleEnrollment" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
-    </HBox>
+            <VBox spacing="10.0">
+                <Label text="EduSync: Club Management" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <TableView fx:id="clubTable" prefHeight="350.0" prefWidth="480.0">
+                    <columns>
+                        <TableColumn fx:id="colName" text="Club Name" prefWidth="150.0" />
+                        <TableColumn fx:id="colDay" text="Meeting Day" prefWidth="100.0" />
+                        <TableColumn fx:id="colCurrentEnrolled" text="Enrolled" prefWidth="80.0" />
+                        <TableColumn fx:id="colCapacity" text="Max Cap" prefWidth="80.0" />
+                    </columns>
+                </TableView>
 
-    <Label fx:id="statusLabel" text="Status: Ready" style="-fx-text-fill: #d32f2f; -fx-font-weight: bold;"/>
+                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                    <ComboBox fx:id="studentComboBox" promptText="Select a Student" prefWidth="200.0"/>
+                    <Button text="Enroll" onAction="#handleEnrollment" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+                    <Button text="Refresh" onAction="#loadData"/>
+                </HBox>
+                <Label fx:id="statusLabel" text="Status: Ready" style="-fx-text-fill: #d32f2f;"/>
+            </VBox>
 
-    <HBox spacing="15.0">
-        <Button text="Refresh Data" onAction="#loadClubData"/>
-        <Button text="Export Selected Club Roster" onAction="#handleExportRoster" style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
-    </HBox>
-</VBox>
+            <VBox spacing="10.0">
+                <Label text="Selected Club Roster:" style="-fx-font-weight: bold;"/>
+                <ListView fx:id="rosterListView" prefHeight="350.0" prefWidth="200.0"/>
+                <Button text="Export to TXT" onAction="#handleExportRoster" prefWidth="200.0"/>
+            </VBox>
+        </HBox>
+    </Tab>
+
+    <Tab text="Manage Students">
+        <HBox spacing="20.0">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <VBox spacing="10.0" prefWidth="250.0">
+                <Label text="Add New Student" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                <TextField fx:id="newFirstName" promptText="First Name"/>
+                <TextField fx:id="newLastName" promptText="Last Name"/>
+                <TextField fx:id="newGrade" promptText="Grade Level (e.g. 11)"/>
+                <Button text="Save Student" onAction="#handleCreateStudent" style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
+                <Label fx:id="studentStatusLabel" text="" style="-fx-text-fill: #2196F3;"/>
+            </VBox>
+        </HBox>
+    </Tab>
+    <Tab text="Manage Clubs">
+        <HBox spacing="20.0">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <VBox spacing="10.0" prefWidth="250.0">
+                <Label text="Add New Club" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                <TextField fx:id="newClubName" promptText="Club Name (e.g. Art Club)"/>
+                <TextField fx:id="newMeetingDay" promptText="Meeting Day (e.g. Wednesday)"/>
+                <TextField fx:id="newMaxCapacity" promptText="Max Capacity (e.g. 15)"/>
+                <Button text="Save Club" onAction="#handleCreateClub" style="-fx-background-color: #9C27B0; -fx-text-fill: white;"/>
+                <Label fx:id="clubStatusLabel" text="" style="-fx-text-fill: #9C27B0;"/>
+            </VBox>
+        </HBox>
+    </Tab>
+</TabPane>
